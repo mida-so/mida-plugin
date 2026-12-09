@@ -70,8 +70,9 @@ marketplace: it carries `.claude-plugin/marketplace.json` for Claude and
 Listings for Grok Build and Cursor are in review. Once they land, it's
 `/plugin install mida-so` in either one.
 
-On first use your client opens a browser to sign in to Mida with OAuth. There is
-no API key to paste and nothing is written to your machine.
+On first use your client opens a browser to sign in to Mida with OAuth. The MCP
+server needs no API key and writes nothing to your machine. The `mida-setup`
+skill is different: it works in your codebase with an API key (see below).
 
 You need a [Mida account](https://www.mida.so) and the Mida tag installed on the
 site you want to test. Ask your agent for the install snippet once you're
@@ -100,13 +101,21 @@ the correct sequence.
 
 ## Network and credentials
 
-| | |
-|---|---|
-| **Endpoints called** | `https://mcp.mida.so/mcp`, the hosted Mida MCP server, and the only host this plugin contacts. It reaches Mida's API server-side. |
-| **Credentials** | OAuth to your Mida account, handled by the MCP client. No API keys, no environment variables, no local credential files. |
-| **Scope** | Your own Mida organizations and projects. The plugin reads and writes experiment configuration and reads result data for those projects. |
-| **Local execution** | None. No hooks, no commands, no scripts. One remote MCP server plus Markdown skills. |
-| **Telemetry** | None beyond the MCP calls themselves. |
+The plugin has two parts that behave differently: the MCP server with the
+`mida` and `mida-experiments` skills, and the `mida-setup` skill.
+
+| | MCP server, `mida`, `mida-experiments` | `mida-setup` skill |
+|---|---|---|
+| **Endpoints called** | `https://mcp.mida.so/mcp`, the hosted Mida MCP server. It reaches Mida's API server-side. | Mida's REST API directly: `https://api-us.mida.so` or `https://api-eu.mida.so`, depending on the account's region. |
+| **Credentials** | OAuth to your Mida account, handled by the MCP client. No API keys, no environment variables, no local credential files. | A Mida API key and project key. The agent stores them as `MIDA_API_KEY`, `MIDA_PROJECT_KEY` and `MIDA_REGION` in your project's secret store or a gitignored `.env`. |
+| **Local execution** | None. | The agent runs `curl` against the API, and may run `npx mida-cli` (Node 18+), which writes the keys to `.env`. It edits your code to add the Mida tag or a server-side SDK when you ask it to. |
+| **Account creation** | None. | Only when you ask, and only after you confirm the email address and agree to Mida's terms. |
+| **Scope** | Your own Mida organizations and projects: reads and writes experiment configuration, reads result data. | The same, through the REST API, for the project the key belongs to. |
+| **Live changes** | Launching, pausing, concluding or editing a live test needs your explicit yes. | The skill tells the agent to ask before launching, but the REST API itself does not enforce it. |
+| **Telemetry** | None beyond the API calls themselves. | None beyond the API calls themselves. |
+
+The plugin ships no hooks and no scripts of its own. Everything it runs is in
+the Markdown skills, where you can read it.
 
 ## About Mida
 
