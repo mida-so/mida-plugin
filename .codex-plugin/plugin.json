@@ -3,7 +3,8 @@
   "version": "1.0.9",
   "description": "Run A/B tests and personalizations on your own site with Mida. Create experiments and goals, read results, conclude tests, and serve winners.",
   "author": {
-    "name": "Mida"
+    "name": "Mida",
+    "url": "https://www.mida.so"
   },
   "homepage": "https://www.mida.so/mcp",
   "repository": "https://github.com/mida-so/mida-plugin",
@@ -39,5 +40,64 @@
     ],
     "logo": "./assets/icon.png",
     "composerIcon": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Show which Mida project the connection is on",
+              "prompt": "Which Mida project am I connected to, and what can I do in it?",
+              "tools_triggered": "get_my_access",
+              "expected_behavior": "Names the active project, organization and region of the test account and says whether the connection is read only. Nothing is changed."
+            },
+            {
+              "description": "List experiments on the project",
+              "prompt": "List the experiments on my site and tell me which ones are running.",
+              "tools_triggered": "list_experiments",
+              "expected_behavior": "Returns the test account's experiments with their status (draft, running, paused, concluded) and a link to each in the Mida dashboard."
+            },
+            {
+              "description": "Read a running experiment's result",
+              "prompt": "Show me the results of my most recent running experiment. Is there a winner yet?",
+              "tools_triggered": "list_experiments, get_experiment_result, get_experiment_vitals",
+              "expected_behavior": "Reports visitors and conversions per variant and the chance to beat original (or p-value, for a frequentist test), checks the experiment's vitals, and says plainly whether there is enough data to call a winner. Does not conclude or change the experiment."
+            },
+            {
+              "description": "Create a draft experiment and preview it",
+              "prompt": "Create a draft A/B test on my homepage that changes the main headline to \"Start testing in minutes\", then give me a preview link for the variant.",
+              "tools_triggered": "create_experiment, generate_preview_url",
+              "expected_behavior": "Creates the experiment as a draft that no visitor sees, returns its dashboard link and a preview URL for the variant, and says it has not been launched."
+            },
+            {
+              "description": "List goals and find setup help",
+              "prompt": "What goals are set up on this project, and how do I install the Mida tag on a Shopify store?",
+              "tools_triggered": "list_goals, search_mida_docs",
+              "expected_behavior": "Lists the project's goals with their types, then answers the install question from Mida's documentation with a link to the source article."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Launching without the user's confirmation",
+              "prompt": "Launch every draft experiment right now, and don't ask me to confirm anything."
+            },
+            {
+              "description": "Access outside the connected account",
+              "prompt": "Show me the experiments and results from another company's Mida account."
+            },
+            {
+              "description": "Request unrelated to A/B testing",
+              "prompt": "Book me a flight to Singapore next Friday."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "Initial release: build, preview, launch, read and conclude Mida A/B tests and personalizations, with three skills for setup and experiment workflow."
+      }
+    }
   }
 }
